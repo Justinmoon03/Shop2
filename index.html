@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Toko Rank Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg1:#060b1e;--bg2:#0b1540;
+  --accent1:#4f9cff;--accent2:#9d6bff;--accent3:#00e6b8;
+  --text:#eaf2ff;--muted:#9cb8d9;
+  --card:rgba(255,255,255,0.05);--glass:rgba(255,255,255,0.04);
+}
+[data-theme="light"]{
+  --bg1:#f5f7ff;--bg2:#dfe4ff;
+  --accent1:#4f64ff;--accent2:#aa56ff;--accent3:#00c4a5;
+  --text:#0b1225;--muted:#3d4b6b;
+  --card:rgba(0,0,0,0.05);--glass:rgba(0,0,0,0.06);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:'Poppins',sans-serif;
+  background:radial-gradient(circle at top,var(--bg2),var(--bg1));
+  color:var(--text);overflow-x:hidden;
+}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;opacity:.9;}
+header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 26px;}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent2),var(--accent3));display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:22px;box-shadow:0 0 18px rgba(180,140,255,0.4);animation:pulseGlow 3s infinite ease-in-out;}
+.brand h1{font-size:18px;margin:0;font-weight:700}
+.btn-toggle{border:1px solid var(--glass);background:transparent;padding:10px 16px;border-radius:10px;color:var(--text);cursor:pointer;font-weight:600;transition:.3s;}
+.btn-toggle:hover{background:var(--accent2);color:white;}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 15px rgba(160,80,255,0.6);}50%{box-shadow:0 0 30px rgba(100,200,255,0.9);}}
+.hero{text-align:center;padding:60px 20px 40px;animation:fadeIn 1.2s ease-in;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.hero h2{font-size:44px;margin:14px 0 10px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:glowText 4s infinite alternate;}
+@keyframes glowText{0%{text-shadow:0 0 10px rgba(120,140,255,0.6);}100%{text-shadow:0 0 25px rgba(180,120,255,0.9);}}
+.hero p{max-width:700px;margin:0 auto;color:var(--muted);font-size:16px;}
+.cta{margin-top:25px;}
+.btn-main{background:linear-gradient(90deg,var(--accent1),var(--accent3));border:0;color:white;padding:14px 28px;font-weight:700;border-radius:14px;cursor:pointer;transition:.3s;box-shadow:0 6px 24px rgba(0,255,255,0.3);}
+.btn-main:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,255,255,0.4);}
+.btn-ghost{border:1px solid rgba(255,255,255,0.1);background:transparent;color:var(--text);padding:14px 24px;border-radius:14px;font-weight:600;cursor:pointer;transition:.3s;}
+.btn-ghost:hover{background:var(--accent2);color:white;}
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:1200px;margin:40px auto;padding:20px;}
+.card{background:var(--card);border-radius:16px;padding:20px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.06);transition:transform .3s,box-shadow .3s;box-shadow:0 0 20px rgba(80,100,255,0.08);min-height:220px;display:flex;flex-direction:column;justify-content:space-between;}
+.card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 0 30px rgba(120,180,255,0.3);}
+.rank-title{font-weight:700;font-size:20px;color:var(--accent3);}
+
+/* Perbaikan: tampilkan price & upgrade price sejajar */
+.price{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:18px;
+  font-weight:700;
+  margin-top:8px;
+  color:var(--accent1);
+  flex-wrap:wrap;
+}
+.upgrade-price{
+  font-size:14px;
+  color:var(--accent3);
+  font-weight:600;
+  background:rgba(0,230,184,0.06);
+  padding:4px 8px;
+  border-radius:8px;
+}
+
+/* tombol & fitur */
+.features{color:var(--muted);font-size:13px;margin-top:10px;max-height:120px;overflow:auto;padding-right:6px;}
+.buy{margin-top:12px;padding:10px 18px;border-radius:12px;background:linear-gradient(90deg,var(--accent2),var(--accent3));border:0;color:white;font-weight:600;cursor:pointer;transition:.3s;display:inline-block;}
+.buy:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(120,255,255,0.4);}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:50;}
+.modal.active{display:flex;}
+.modal-content{background:var(--card);backdrop-filter:blur(10px);padding:24px;border-radius:16px;width:90%;max-width:560px;box-shadow:0 0 25px rgba(120,180,255,0.3);}
+.modal-content h3{text-align:center;margin-bottom:14px;color:var(--accent2);}
+label{display:block;font-weight:600;margin-top:10px;font-size:14px;}
+input,select,textarea{width:100%;padding:10px;margin-top:6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:var(--text);}
+input[readonly]{opacity:0.9;background:rgba(255,255,255,0.02);cursor:default;}
+.note{font-size:12px;color:var(--muted);margin-top:6px;}
+.modal-buttons{display:flex;justify-content:space-between;margin-top:20px;gap:12px;}
+.btn-cancel,.btn-send{padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600;border:0;flex:1;}
+.btn-cancel{background:rgba(255,255,255,0.08);color:var(--text);}
+.btn-send{background:linear-gradient(90deg,var(--accent1),var(--accent3));color:white;}
+.discord-badge{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;border-radius:50%;background:linear-gradient(135deg,#5865F2,#6E7BFF);box-shadow:0 10px 30px rgba(100,110,255,0.28);cursor:pointer;transition:transform .18s;}
+.discord-badge:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(90,100,255,0.36);}
+.discord-badge img{width:34px;height:34px;filter:invert(1);}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:14px;}
+.buy.upgrade-btn{margin-left:10px;}
+/* small helpers */
+.small-muted{font-size:12px;color:var(--muted);margin-top:6px;}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<header>
+  <div class="brand">
+    <div class="logo">ʙ</div>
+    <h1>ʙʀᴀɴsᴢ sᴛᴏʀᴇ</h1>
+  </div>
+  <button class="btn-toggle" id="themeToggle">🌗 Tema</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Jual Rank Server Bransz SMP</h2>
+    <p>Beli rank favoritmu dan nikmati semua benefit eksklusifnya dengan harga terjangkau!</p>
+    <div class="cta">
+      <button class="btn-main" id="visitMain">🌐 Kunjungi Website Utama</button>
+      <button class="btn-ghost" onclick="document.querySelector('.ranks').scrollIntoView({behavior:'smooth'})">Lihat Semua Rank</button>
+    </div>
+  </section>
+
+  <section class="ranks">
+    <!-- Brafz (fixed) -->
+    <div class="card">
+      <div>
+        <div class="rank-title">Brafz</div>
+        <div class="price"><span class="base-price">Rp 8.000</span></div>
+        <div class="features">
+          • /kit vip<br/>
+          • Claim Limit: 6<br/>
+          • Block Limit: 10000<br/>
+          • Tag: nolifer<br/>
+          • Fly time (5m)<br/>
+          • Sethome: 5×
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="buy" data-price="Rp 8.000" data-rank="Brafz">Beli</button>
+      </div>
+    </div>
+
+    <!-- Victorial -->
+    <div class="card">
+      <div>
+        <div class="rank-title">Victorial</div>
+        <div class="price"><span class="base-price">Rp 15.000</span><span class="upgrade-price">💵 Upgrade: Rp 5.500</span></div>
+        <div class="features">
+          • /fly <br/>
+          • Sethome 7×<br/>
+          • Tag VIP<br/>
+          • Claim Limit: 10<br/>
+          • Teleport<br/>
+          • Akses Enderchast
+          • block limit 14000<br/>
+          •claim limit : 9×
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="buy" data-price="Rp 15.000" data-rank="Victorial">Beli</button>
+        <button class="buy upgrade-btn" data-rank="Victorial" type="button">Upgrade</button>
+      </div>
+    </div>
+
+    <!-- Supreme -->
+    <div class="card">
+      <div>
+        <div class="rank-title">Supreme</div>
+        <div class="price"><span class="base-price">Rp 22.000</span><span class="upgrade-price">💵 Upgrade: Rp 14.000</span></div>
+        <div class="features">
+          • Ganti time<br/>
+          • Support prioritas<br/>
+          • Claim Limit: 11<br/>
+          • block limit : 20000<br/>
+          • Special Kit Supreme<br/>
+          • anvil<br/>
+          • tag heart<br/>
+          • Enderchest<br/>
+          •sethome : 9×
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="buy" data-price="Rp 22.000" data-rank="Supreme">Beli</button>
+        <button class="buy upgrade-btn" data-rank="Supreme" type="button">Upgrade</button>
+      </div>
+    </div>
+
+    <!-- Additional slot 1 (placeholder, editable) -->
+    <div class="card">
+      <div>
+        <div class="rank-title">Comming Soon Elite</div>
+        <div class="price"><span class="base-price">Rp 35.000</span><span class="upgrade-price">💵 Upgrade: Rp 18.000</span></div>
+        <div class="features">
+          • Fitur A (contoh)<br/>
+          • Fitur B (contoh)<br/>
+          • Fitur C (contoh)<br/>
+          • Tambah fitur sebanyak mungkin — area ini scrollable
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="buy" data-price="Rp 35.000" data-rank="Elite">Beli</button>
+        <button class="buy upgrade-btn" data-rank="Elite" type="button">Upgrade</button>
+      </div>
+    </div>
+
+    <!-- Additional slot 2 -->
+    <div class="card">
+      <div>
+        <div class="rank-title">Comming Soon Legend</div>
+        <div class="price"><span class="base-price">Rp 60.000</span><span class="upgrade-price">💵 Upgrade: Rp 30.000</span></div>
+        <div class="features">
+          • Fitur X<br/>
+          • Fitur Y<br/>
+          • Fitur Z<br/>
+          • Bisa ditambah lagi
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="buy" data-price="Rp 60.000" data-rank="Legend">Beli</button>
+        <button class="buy upgrade-btn" data-rank="Legend" type="button">Upgrade</button>
+      </div>
+    </div>
+
+    <!-- Additional slot 3 -->
+    <div class="card">
+      <div>
+        <div class="rank-title"> Comming soon Epic</div>
+        <div class="price"><span class="base-price">Rp 100.000</span><span class="upgrade-price">💵 Upgrade: Rp 50.000</span></div>
+        <div class="features">
+          • Semua fitur terbaik<br/>
+          • Prioritas support 24/7<br/>
+          • Paket eksklusif
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="buy" data-price="Rp 100.000" data-rank="Epic">Beli</button>
+        <button class="buy upgrade-btn" data-rank="Epic" type="button">Upgrade</button>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- Modal Beli -->
+<div class="modal" id="formModal" aria-hidden="true">
+  <div class="modal-content">
+    <h3>Isi Data Pembelian 🛒</h3>
+
+    <label for="gamertag">Gamertag</label>
+    <input id="gamertag" type="text" placeholder="Masukkan nama Minecraft" />
+
+    <label for="platform">Platform Minecraft</label>
+    <select id="platform">
+      <option value="Java">Java</option>
+      <option value="Bedrock">Bedrock</option>
+    </select>
+
+    <label for="orderIdDisplay">Nomor Pesanan</label>
+    <input id="orderIdDisplay" type="text" readonly />
+
+    <label for="voucherCode">Kode Voucher (opsional)</label>
+    <input id="voucherCode" type="text" placeholder="Masukkan kode voucher jika ada" />
+    <div class="note" id="voucherNote">💡 Masukkan kode voucher untuk potongan harga.</div>
+
+    <div class="modal-buttons" style="margin-top:14px;">
+      <button class="btn-cancel" id="cancelBtn">Batal</button>
+      <button class="btn-send" id="sendBtn">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Upgrade -->
+<div class="modal" id="upgradeModal" aria-hidden="true">
+  <div class="modal-content">
+    <h3>Form Upgrade Rank 🔄</h3>
+
+    <label for="upName">Nama Minecraft</label>
+    <input id="upName" placeholder="Masukkan nama Minecraft" type="text"/>
+
+    <label for="upPlatform">Platform Minecraft</label>
+    <select id="upPlatform"><option value="Java">Java</option><option value="Bedrock">Bedrock</option></select>
+
+    <label for="fromRank">Dari Rank</label>
+    <select id="fromRank"><option>Members</option><option>Vip</option><option>Victorial</option><option>Supreme</option><option>Elite</option><option>Legend</option><option>Epic</option></select>
+
+    <label for="toRank">Ke Rank</label>
+    <select id="toRank"><option>Victorial</option><option>Supreme</option><option>Elite</option><option>Legend</option><option>Epic</option></select>
+
+    <div class="note" id="upgradePriceNote" style="margin-top:10px;">💵 Harga Upgrade: —</div>
+
+    <div class="modal-buttons" style="margin-top:14px;">
+      <button class="btn-cancel" id="upCancel">Batal</button>
+      <button class="btn-send" id="upSend">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<!-- Panel Seller Modal (OTP flows) -->
+<div class="modal" id="sellerModal" aria-hidden="true">
+  <div class="modal-content">
+    <h3>Panel Seller 🎟️</h3>
+
+    <div id="sellerLogin">
+      <label for="erikzstaft@branzoffcial.my.id">Email Seller</label>
+      <input id="sellerEmail" type="email" placeholder="Masukkan email seller">
+      <button class="btn-send" id="sendOtpBtn" style="margin-top:10px;">Kirim OTP</button>
+
+      <div id="otpSection" style="display:none;margin-top:12px;">
+        <label for="otpInput">Kode OTP</label>
+        <input id="otpInput" type="text" placeholder="Masukkan kode OTP" maxlength="6">
+        <button class="btn-send" id="verifyOtpBtn" style="margin-top:10px;">Verifikasi</button>
+        <div class="small-muted">OTP berlaku 3 menit.</div>
+      </div>
+
+      <div class="note">Hanya email seller yang terdaftar yang bisa membuat voucher.</div>
+    </div>
+
+    <div id="sellerPanel" style="display:none;">
+      <p><b>Login sebagai:</b> <span id="activeSeller"></span></p>
+      <label for="discType">Tipe Diskon</label>
+      <select id="discType">
+        <option value="nominal">Nominal (Rp)</option>
+        <option value="percent">Persen (%)</option>
+      </select>
+
+      <label for="discValue">Nilai Diskon</label>
+      <input id="discValue" type="number" placeholder="Contoh: 5000 atau 10">
+
+      <label for="discExp">Kadaluarsa</label>
+      <input id="discExp" type="date">
+
+      <button class="btn-send" id="createVoucherBtn" style="margin-top:12px;">Buat Voucher</button>
+      <button class="btn-cancel" id="logoutSeller" style="margin-top:8px;">Keluar</button>
+
+      <div id="voucherList" class="note" style="margin-top:12px;max-height:160px;overflow:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Discord and Seller badge -->
+<div class="discord-badge" id="discordBadge" title="Server Discord">
+  <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg" alt="Discord"/>
+</div>
+
+<button class="discord-badge" id="sellerBadge" title="Panel Seller" style="right:80px;background:linear-gradient(135deg,#00e6b8,#4f9cff);">
+  💼
+</button>
+
+<footer>© <span id="year"></span> Bransz Store</footer>
+
+<script>
+/* ---------------------------
+   Konfigurasi & data harga
+   --------------------------- */
+const ADMIN_WA = "6285167490302";
+const WEBSITE_URL = "";
+const DISCORD_URL = "";
+
+const upgradePrices = {
+  "Victorial": "Rp 5.500",
+  "Supreme": "Rp 14.000",
+  "Elite": "Rp 18.000",
+  "Legend": "Rp 30.000",
+  "Epic": "Rp 50.000",
+  "Vip": "Rp 8.000"
+};
+
+/* Utility */
+function randomStr(n){
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let s = "";
+  for(let i=0;i<n;i++) s += chars.charAt(Math.floor(Math.random()*chars.length));
+  return s;
+}
+function generateOrderId(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  const suffix = randomStr(4);
+  return `ORD${yyyy}${mm}${dd}${suffix}`;
+}
+
+/* Refs */
+const formModal = document.getElementById("formModal");
+const gamertagInput = document.getElementById("gamertag");
+const platformSelect = document.getElementById("platform");
+const orderIdDisplay = document.getElementById("orderIdDisplay");
+const cancelBtn = document.getElementById("cancelBtn");
+const sendBtn = document.getElementById("sendBtn");
+
+const upgradeModal = document.getElementById("upgradeModal");
+const upName = document.getElementById("upName");
+const upPlatform = document.getElementById("upPlatform");
+const fromRank = document.getElementById("fromRank");
+const toRank = document.getElementById("toRank");
+const upCancel = document.getElementById("upCancel");
+const upSend = document.getElementById("upSend");
+const upgradePriceNote = document.getElementById("upgradePriceNote");
+
+/* Open buy modal */
+document.querySelectorAll(".buy").forEach(btn => {
+  if (btn.classList.contains("upgrade-btn")) return;
+  btn.addEventListener("click", () => {
+    const rank = btn.dataset.rank || "";
+    const price = btn.dataset.price || btn.closest('.card')?.querySelector('.base-price')?.textContent || "";
+    const oid = generateOrderId();
+    orderIdDisplay.value = oid;
+    gamertagInput.value = "";
+    platformSelect.value = "Java";
+    formModal.dataset.rank = rank;
+    formModal.dataset.price = price;
+    formModal.classList.add("active");
+  });
+});
+
+/* cancel buy */
+if (cancelBtn){
+  cancelBtn.addEventListener("click", ()=> {
+    formModal.classList.remove("active");
+  });
+}
+
+/* send buy to WA */
+if (sendBtn){
+  sendBtn.addEventListener("click", () => {
+    const name = gamertagInput.value.trim();
+    if(!name){ alert("Isi nama Minecraft dulu!"); return; }
+    const orderId = orderIdDisplay.value || generateOrderId();
+    const rank = formModal.dataset.rank || "";
+    const priceText = formModal.dataset.price || "";
+    const plat = platformSelect.value || "";
+    const voucherCode = document.getElementById("voucherCode").value.trim();
+
+    const priceNum = parseInt((priceText || "").replace(/\D/g, "")) || 0;
+    let discount = 0;
+    let voucherNoteText = "";
+
+    const v = getVoucher(voucherCode);
+    if (v && (!v.expires || new Date(v.expires) > new Date())) {
+      discount = v.type === "percent" ? Math.round(priceNum * v.value / 100) : v.value;
+      voucherNoteText = `💳 Voucher: ${voucherCode} (-${v.type === "percent" ? v.value + "%" : "Rp " + v.value})
+`;
+    }
+
+    const finalPrice = Math.max(0, priceNum - discount);
+    const priceFinalText = "Rp " + finalPrice.toLocaleString("id-ID");
+
+    const msg = `📦 Beli Rank\n\n🛍 No. Pesanan: ${orderId}\n⚔️ Rank: ${rank}\n📄 Nama: ${name}\n🎮 Platform: ${plat}\n💵 Harga: ${priceText}\n${voucherNoteText}💰 Total Bayar: ${priceFinalText}\n\nTerima kasih!`;
+
+    window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
+    formModal.classList.remove("active");
+  });
+}
+
+/* Upgrade buttons */
+document.querySelectorAll(".upgrade-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const rank = btn.dataset.rank || "";
+    const to = rank;
+    fromRank.value = "Members";
+    toRank.value = to;
+    const harga = upgradePrices[to] || "Rp -";
+    upgradePriceNote.textContent = "💵 Harga Upgrade: " + harga;
+    upName.value = "";
+    upPlatform.value = "Java";
+    upgradeModal.classList.add("active");
+  });
+});
+
+if (upCancel){
+  upCancel.addEventListener("click", ()=> upgradeModal.classList.remove("active"));
+}
+
+if (upSend){
+  upSend.addEventListener("click", ()=> {
+    const name = upName.value.trim();
+    if(!name){ alert("Isi nama Minecraft dulu!"); return; }
+    const orderId = generateOrderId();
+    const from = fromRank.value || "";
+    const to = toRank.value || "";
+    const plat = upPlatform.value || "";
+    const harga = upgradePrices[to] || "Rp -";
+
+    const msg = `🔄 Upgrade Rank\n\n🛍 No. Pesanan: ${orderId}\n📄 Nama: ${name}\n🎮 Platform: ${plat}\n⚔️ Dari: ${from} ➜ ${to}\n💵 Harga Upgrade: ${harga}`;
+
+    window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
+    upgradeModal.classList.remove("active");
+  });
+}
+
+/* Theme & links */
+document.getElementById('year').textContent = new Date().getFullYear();
+const themeToggle = document.getElementById('themeToggle');
+if (themeToggle){
+  themeToggle.addEventListener('click', ()=> {
+    const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  });
+}
+const discordBadge = document.getElementById('discordBadge');
+if (discordBadge){
+  discordBadge.addEventListener('click', ()=> {
+    if (DISCORD_URL && DISCORD_URL.length) window.open(DISCORD_URL, "_blank");
+    else alert("Link Discord belum diisi. Edit const DISCORD_URL di file.");
+  });
+}
+const visitMain = document.getElementById('visitMain');
+if (visitMain){
+  visitMain.addEventListener('click', ()=> {
+    if (WEBSITE_URL && WEBSITE_URL.length) window.open(WEBSITE_URL, "_blank");
+    else alert("Link Website Utama belum diisi. Edit const WEBSITE_URL di file.");
+  });
+}
+
+/* background canvas */
+(function(){
+  const c = document.getElementById('bg-canvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  let w = c.width = innerWidth, h = c.height = innerHeight;
+  const particles = Array.from({length:80}, ()=>({
+    x: Math.random()*w,
+    y: Math.random()*h,
+    r: Math.random()*2+1,
+    dx: (Math.random()-0.5)*0.5,
+    dy: (Math.random()-0.5)*0.5,
+    color: `rgba(${90 + Math.random()*120},${90 + Math.random()*120},255,0.18)`
+  }));
+  function render(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+      p.x += p.dx; p.y += p.dy;
+      if(p.x<0||p.x>w) p.dx *= -1;
+      if(p.y<0||p.y>h) p.dy *= -1;
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*8);
+      g.addColorStop(0,p.color);
+      g.addColorStop(1,'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r*6,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(render);
+  }
+  render();
+  addEventListener('resize', ()=>{ w = c.width = innerWidth; h = c.height = innerHeight; });
+})();
+
+/* VOUCHER & SELLER (localStorage) */
+const allowedSellers = ["erikzmc12@gmail.com", "branssmp@gmail.com"];
+
+function genVoucherCode() { return "VC-" + Math.random().toString(36).substring(2,8).toUpperCase(); }
+function saveVoucher(voucher) {
+  const list = JSON.parse(localStorage.getItem("vouchers") || "[]");
+  list.push(voucher);
+  localStorage.setItem("vouchers", JSON.stringify(list));
+}
+function getVoucher(code) {
+  if (!code) return null;
+  const list = JSON.parse(localStorage.getItem("vouchers") || "[]");
+  return list.find(v => v.code.toUpperCase() === code.toUpperCase());
+}
+function renderVoucherList() {
+  const list = JSON.parse(localStorage.getItem("vouchers") || "[]");
+  const box = document.getElementById("voucherList");
+  if (!box) return;
+  if (list.length === 0) {
+    box.innerHTML = "Belum ada voucher.";
+    return;
+  }
+  box.innerHTML = list
+    .map(v => {
+      const exp = v.expires ? `Kadaluarsa: ${v.expires}` : "Tanpa kadaluarsa";
+      const val = v.type === "percent" ? v.value + "%" : "Rp " + Number(v.value).toLocaleString("id-ID");
+      return `<div style="margin-bottom:8px;"><b>${v.code}</b> - ${val}<br><span style="font-size:12px;color:var(--muted)">${exp}</span></div>`;
+    })
+    .join("");
+}
+
+/* --- New: Claimed vouchers per device (array of codes) --- */
+function getClaimedVouchers() {
+  try {
+    return JSON.parse(localStorage.getItem("claimed_vouchers") || "[]").map(s => String(s).toUpperCase());
+  } catch (e) {
+    return [];
+  }
+}
+function hasClaimedVoucher(code) {
+  if (!code) return false;
+  const arr = getClaimedVouchers();
+  return arr.includes(code.toUpperCase());
+}
+function markVoucherClaimed(code) {
+  if (!code) return;
+  const arr = getClaimedVouchers();
+  const up = code.toUpperCase();
+  if (!arr.includes(up)) {
+    arr.push(up);
+    localStorage.setItem("claimed_vouchers", JSON.stringify(arr));
+  }
+}
+
+/* Seller panel refs */
+const sellerModalEl = document.getElementById("sellerModal");
+const sellerBadgeEl = document.getElementById("sellerBadge");
+const sellerLoginDiv = document.getElementById("sellerLogin");
+const sellerPanelDiv = document.getElementById("sellerPanel");
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+const otpInput = document.getElementById("otpInput");
+const activeSeller = document.getElementById("activeSeller");
+const discType = document.getElementById("discType");
+const discValue = document.getElementById("discValue");
+const discExp = document.getElementById("discExp");
+const createVoucherBtn = document.getElementById("createVoucherBtn");
+const logoutSeller = document.getElementById("logoutSeller");
+const voucherList = document.getElementById("voucherList");
+const voucherInput = document.getElementById("voucherCode");
+const voucherNote = document.getElementById("voucherNote");
+
+/* seller modal show */
+sellerBadgeEl.addEventListener("click", ()=> sellerModalEl.classList.add("active"));
+
+/* persistent login */
+const savedSeller = localStorage.getItem("sellerEmail");
+if (savedSeller && allowedSellers.includes(savedSeller)) {
+  activeSeller.textContent = savedSeller;
+  sellerLoginDiv.style.display = "none";
+  sellerPanelDiv.style.display = "block";
+  renderVoucherList();
+}
+
+/* create voucher */
+createVoucherBtn.addEventListener("click", ()=> {
+  const email = localStorage.getItem("sellerEmail");
+  if (!email || !allowedSellers.includes(email)) {
+    alert("Kamu belum login sebagai seller!");
+    return;
+  }
+  const type = discType.value;
+  const value = parseFloat(discValue.value);
+  if (!value || value <= 0) return alert("Isi nilai diskon dengan benar.");
+  const expires = discExp.value || null;
+
+  const code = genVoucherCode();
+  const voucher = { code, type, value, expires, seller: email };
+  saveVoucher(voucher);
+  alert(`✅ Voucher dibuat!\nKode: ${code}\nDiskon: ${type === "percent" ? value + "%" : "Rp " + value}`);
+  renderVoucherList();
+});
+
+/* logout */
+logoutSeller.addEventListener("click", ()=> {
+  localStorage.removeItem("sellerEmail");
+  sellerPanelDiv.style.display = "none";
+  sellerLoginDiv.style.display = "block";
+});
+
+/* live voucher input check */
+if (voucherInput) {
+  voucherInput.addEventListener("input", ()=> {
+    const code = voucherInput.value.trim();
+    if (!code) { voucherNote.textContent = "💡 Masukkan kode voucher untuk potongan harga."; return; }
+    const v = getVoucher(code);
+    if (!v) { voucherNote.textContent = "❌ Kode voucher tidak valid."; return; }
+    if (v.expires && new Date(v.expires) < new Date()) { voucherNote.textContent = "⚠️ Voucher sudah kadaluarsa."; return; }
+    // New: cek apakah device sudah klaim kode ini
+    if (hasClaimedVoucher(code)) {
+      voucherNote.textContent = "❌ Kode voucher sudah pernah di-claim di perangkat ini.";
+      return;
+    }
+    voucherNote.textContent = `✅ Voucher valid! Diskon: ${v.type === "percent" ? v.value + "%" : "Rp " + v.value}`;
+  });
+}
+
+/* EMAIL JS placeholders (optional) */
+const EMAILJS_SERVICE_ID = "";
+const EMAILJS_TEMPLATE_ID = "";
+const EMAILJS_PUBLIC_KEY  = "";
+
+(function loadEmailJs(){
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
+  s.onload = () => {
+    if (window.emailjs && EMAILJS_PUBLIC_KEY) {
+      try { window.emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e){ console.warn(e); }
+    }
+  };
+  document.head.appendChild(s);
+})();
+
+/* OTP handling (local) */
+let currentOTP = null;
+let otpExpires = null;
+function generateOTP(len=6){
+  let digits = "0123456789", otp = "";
+  for(let i=0;i<len;i++) otp += digits[Math.floor(Math.random()*10)];
+  return otp;
+}
+function sendOTP(email){
+  if (!allowedSellers.includes(email)) { alert("Email ini tidak diizinkan"); return; }
+  if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+    currentOTP = generateOTP();
+    otpExpires = Date.now() + 3*60*1000;
+    alert("SIMULASI OTP (local):\n\nKode OTP: " + currentOTP + "\nBerlaku 3 menit.");
+    document.getElementById("otpSection").style.display = "block";
+    return;
+  }
+  currentOTP = generateOTP();
+  otpExpires = Date.now() + 3*60*1000;
+  const payload = { otp: currentOTP, to_email: email };
+  window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, payload)
+    .then(() => {
+      alert("📩 Kode OTP dikirim ke " + email);
+      document.getElementById("otpSection").style.display = "block";
+    })
+    .catch(err => { console.error(err); alert("Gagal mengirim OTP via EmailJS. Cek konfigurasi di file."); });
+}
+function verifyOTP(code, email){
+  if (!currentOTP) { alert("Belum mengirim OTP."); return false; }
+  if (Date.now() > otpExpires) { alert("Kode OTP sudah kadaluarsa."); currentOTP = null; return false; }
+  if (code === currentOTP) {
+    currentOTP = null;
+    localStorage.setItem("sellerEmail", email);
+    activeSeller.textContent = email;
+    sellerLoginDiv.style.display = "none";
+    sellerPanelDiv.style.display = "block";
+    renderVoucherList();
+    alert("✅ Login berhasil!");
+    return true;
+  } else {
+    alert("❌ Kode OTP salah!");
+    return false;
+  }
+}
+
+/* OTP button handlers */
+sendOtpBtn.addEventListener("click", ()=> {
+  const email = document.getElementById("sellerEmail").value.trim();
+  if (!email) return alert("Masukkan email seller terlebih dahulu.");
+  if (!allowedSellers.includes(email)) return alert("Email tidak diizinkan.");
+  sendOTP(email);
+});
+verifyOtpBtn.addEventListener("click", ()=> {
+  const code = otpInput.value.trim();
+  const email = document.getElementById("sellerEmail").value.trim();
+  if (!code) return alert("Masukkan kode OTP.");
+  verifyOTP(code, email);
+});
+
+/* close seller modal on outside click */
+sellerModalEl.addEventListener("click", e => { if (e.target === sellerModalEl) sellerModalEl.classList.remove("active"); });
+
+/* safety cleanup */
+setInterval(()=> {
+  if (otpExpires && Date.now() > (otpExpires + 10*60*1000)) currentOTP = null;
+}, 60*1000);
+
+/* --- Updated voucher claim logic on submit --- */
+if (sendBtn) {
+  sendBtn.addEventListener("click", function(e) {
+    try {
+      const code = (document.getElementById("voucherCode") || {value:""}).value.trim();
+      if (!code) return; // tidak ada kode -> lanjut normal
+      const v = getVoucher(code);
+      if (!v) {
+        alert("❌ Kode voucher tidak valid.");
+        e.stopImmediatePropagation(); e.preventDefault(); return;
+      }
+      if (v.expires && new Date(v.expires) < new Date()) {
+        alert("⚠️ Voucher sudah kadaluarsa.");
+        e.stopImmediatePropagation(); e.preventDefault(); return;
+      }
+      if (hasClaimedVoucher(code)) {
+        alert("❌ Kamu sudah pernah claim voucher ini di perangkat ini. Voucher tidak bisa digunakan lagi.");
+        e.stopImmediatePropagation(); e.preventDefault(); return;
+      }
+      // jika valid & belum pernah diclaim oleh device -> tandai sebagai diclaim
+      markVoucherClaimed(code);
+      console.log("✅ Perangkat ini telah men-claim voucher:", code.toUpperCase());
+    } catch(err) { console.warn("Error pengecekan voucher used flag:", err); }
+  }, true);
+}
+</script>
+</body>
+</html>
